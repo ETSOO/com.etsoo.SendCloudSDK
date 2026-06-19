@@ -45,6 +45,8 @@ namespace com.etsoo.SendCloudSDK
     /// </summary>
     public class SMSClient : TemplateClient, ISMSClient
     {
+        const string DefaultApiEndPoint = "https://api.sendcloud.net/smsapi/send";
+
         private readonly SMSClientOptions options;
 
         /// <summary>
@@ -211,7 +213,7 @@ namespace com.etsoo.SendCloudSDK
             await CreateSignatureAsync(data);
 
             // Endpoint
-            var endPoint = template.EndPoint ?? "https://www.sendcloud.net/smsapi/send";
+            var endPoint = template.EndPoint ?? DefaultApiEndPoint;
 
             // Post
             var result = await PostFormAsync(endPoint, data, SendCloudJsonSerializerContext.Default.SMSActionResult, cancellationToken);

@@ -16,11 +16,13 @@ namespace com.etsoo.SendCloudSDKTests
 
         string SMSUser => builder["SMSUser"] ?? string.Empty;
         string SMSKey => builder["SMSPassword"] ?? string.Empty;
+        string Mobile => builder["Mobile"] ?? string.Empty;
+        string IntlMobile => builder["IntlMobile"] ?? string.Empty;
 
         public SMSClientTests()
         {
             client = new SMSClient(new SMSClientOptions { SMSUser = SMSUser, SMSKey = SMSKey }, new HttpClient());
-            client.AddTemplate(new TemplateItem(TemplateKind.Code, "762226", Region: "CN", Default: true));
+            client.AddTemplate(new TemplateItem(TemplateKind.Code, "762226", Region: "CN", Languages: ["zh-CN", "zh-Hans"], Default: true));
             client.AddTemplate(new TemplateItem(TemplateKind.Code, "762227", Default: true));
         }
 
@@ -65,7 +67,7 @@ namespace com.etsoo.SendCloudSDKTests
         public async Task SendCodeAsync_Tests()
         {
             // Arrange
-            var mobile = AddressRegion.CreatePhone("+64210733065");
+            var mobile = AddressRegion.CreatePhone(Mobile);
             if (mobile == null)
             {
                 Assert.Fail("Mobile phone number is invalid");
@@ -74,6 +76,30 @@ namespace com.etsoo.SendCloudSDKTests
 
             // Act
             var result = await client.SendCodeAsync(mobile, "123456");
+
+            // Assert
+            Assert.AreEqual(true, result.Ok);
+        }
+
+        [TestMethod]
+        public async Task SendIntlCodeAsync_Tests()
+        {
+            if (string.IsNullOrEmpty(IntlMobile))
+            {
+                // Ignore if the international mobile phone number is not provided
+                return;
+            }
+
+            // Arrange
+            var mobile = AddressRegion.CreatePhone(IntlMobile);
+            if (mobile == null)
+            {
+                Assert.Fail("International mobile phone number is invalid");
+                return;
+            }
+
+            // Act
+            var result = await client.SendCodeAsync(mobile, "654321");
 
             // Assert
             Assert.AreEqual(true, result.Ok);
